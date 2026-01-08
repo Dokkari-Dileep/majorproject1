@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis Result - AgriDetect</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #2e7d32;
+        --primary-dark: #1b5e20;
+        --primary-light: #4caf50;
+        --secondary-color: #ff9800;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+        --success-color: #28a745;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        min-height: 100vh;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .result-hero {
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark),
+          var(--primary-color)
+        );
+        color: white;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+      }
+
+      .result-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #eee;
+      }
+
+      .report-id {
+        background: #e8f5e9;
+        color: var(--primary-dark);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+
+      @media (max-width: 992px) {
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .image-section {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .image-preview {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray-color);
+      }
+
+      .image-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+
+      .info-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+      }
+
+      .info-label {
+        font-size: 0.9rem;
+        color: var(--gray-color);
+        margin-bottom: 0.5rem;
+      }
+
+      .info-value {
+        font-weight: 500;
+        color: var(--dark-color);
+      }
+
+      .diagnosis-section {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .diagnosis-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .disease-name {
+        font-size: 1.5rem;
+        color: var(--primary-dark);
+        font-weight: 600;
+      }
+
+      .confidence-badge {
+        background: var(--success-color);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+      }
+
+      .severity-indicator {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .severity-label {
+        font-weight: 500;
+      }
+
+      .severity-level {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .severity-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #e0e0e0;
+      }
+
+      .severity-dot.active {
+        background: var(--warning-color);
+      }
+
+      .severity-dot.active.danger {
+        background: var(--danger-color);
+      }
+
+      .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+
+      .detail-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+      }
+
+      .detail-card h4 {
+        color: var(--primary-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .treatment-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 2rem 0;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .treatment-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .treatment-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 1.5rem;
+        transition: transform 0.3s ease;
+      }
+
+      .treatment-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .treatment-card.chemical {
+        border-top: 4px solid var(--info-color);
+      }
+
+      .treatment-card.organic {
+        border-top: 4px solid var(--success-color);
+      }
+
+      .treatment-card.cultural {
+        border-top: 4px solid var(--warning-color);
+      }
+
+      .treatment-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+      }
+
+      .treatment-header i {
+        font-size: 1.5rem;
+      }
+
+      .treatment-card.chemical .treatment-header i {
+        color: var(--info-color);
+      }
+
+      .treatment-card.organic .treatment-header i {
+        color: var(--success-color);
+      }
+
+      .treatment-card.cultural .treatment-header i {
+        color: var(--warning-color);
+      }
+
+      .prevention-section {
+        background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 2rem 0;
+      }
+
+      .prevention-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .prevention-step {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .prevention-step .step-number {
+        width: 40px;
+        height: 40px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-bottom: 1rem;
+      }
+
+      .action-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 2rem 0;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        text-align: center;
+      }
+
+      .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .timeline {
+        position: relative;
+        padding-left: 2rem;
+        margin: 2rem 0;
+      }
+
+      .timeline:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--primary-color);
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+        padding-left: 1.5rem;
+      }
+
+      .timeline-item:before {
+        content: "";
+        position: absolute;
+        left: -2.2rem;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px var(--primary-color);
+      }
+
+      .timeline-date {
+        font-size: 0.9rem;
+        color: var(--gray-color);
+        margin-bottom: 0.5rem;
+      }
+
+      .timeline-content {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+      }
+
+      .print-only {
+        display: none;
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        .print-only {
+          display: block !important;
+        }
+
+        body {
+          background: white !important;
+        }
+
+        .result-container {
+          max-width: 100% !important;
+          padding: 0 !important;
+        }
+
+        .result-grid,
+        .details-grid,
+        .treatment-options,
+        .prevention-steps {
+          break-inside: avoid;
+        }
+      }
+
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 1002;
+        animation: slideIn 0.3s ease;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .notification.success {
+        background: #4caf50;
+      }
+      .notification.error {
+        background: #f44336;
+      }
+      .notification.warning {
+        background: #ff9800;
+      }
+      .notification.info {
+        background: #2196f3;
+      }
+
+      .close-notification {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        margin-left: auto;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar no-print">
+      <div class="nav-container">
+        <div class="logo">
+          <i class="fas fa-leaf"></i>
+          <span>AgriDetect</span>
+        </div>
+        <ul class="nav-menu">
+          <li>
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+          </li>
+          <li>
+            <a href="/dataset" target="_blank"
+              ><i class="fas fa-database"></i> Dataset</a
+            >
+          </li>
+          <li>
+            <a href="/feedback" target="_blank"
+              ><i class="fas fa-comment-dots"></i> Feedback</a
+            >
+          </li>
+          <li>
+            <a href="/tutorial" target="_blank"
+              ><i class="fas fa-graduation-cap"></i> Tutorial</a
+            >
+          </li>
+        </ul>
+        <div class="mobile-menu">
+          <i class="fas fa-bars"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Header for Print -->
+    <div class="print-only" style="text-align: center; margin-bottom: 2rem">
+      <h1><i class="fas fa-leaf"></i> AgriDetect Disease Report</h1>
+      <p>AI-Powered Crop Disease Detection System</p>
+      <hr style="margin: 1rem 0" />
+    </div>
+
+    <!-- Result Hero -->
+    <section class="result-hero no-print">
+      <div class="hero-content">
+        <h1>
+          <i class="fas fa-clipboard-check"></i> Disease Analysis Complete
+        </h1>
+        <p>Detailed diagnosis and treatment recommendations</p>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="result-container">
+      <!-- Report Header -->
+      <div class="result-header">
+        <div>
+          <h2>Disease Analysis Report</h2>
+          <p class="report-date">
+            Generated on: <span id="report-date">October 26, 2024, 14:30</span>
+          </p>
+        </div>
+        <div class="report-id">
+          Report ID:
+          <strong>AD-<span id="report-id">20241026-1430-1234</span></strong>
+        </div>
+      </div>
+
+      <!-- Main Result Grid -->
+      <div class="result-grid">
+        <!-- Image Section -->
+        <section class="image-section">
+          <h3><i class="fas fa-image"></i> Analyzed Image</h3>
+          <div class="image-preview" id="result-image">
+            <i class="fas fa-leaf fa-3x"></i>
+          </div>
+          <div class="image-info">
+            <div class="info-item">
+              <div class="info-label">File Name</div>
+              <div class="info-value" id="file-name">tomato_leaf_001.jpg</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">File Size</div>
+              <div class="info-value" id="file-size">2.4 MB</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Upload Date</div>
+              <div class="info-value" id="upload-date">Oct 26, 2024</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Analysis Time</div>
+              <div class="info-value" id="analysis-time">3.2 seconds</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Diagnosis Section -->
+        <section class="diagnosis-section">
+          <div class="diagnosis-header">
+            <div>
+              <div class="disease-name" id="disease-name">
+                Tomato Early Blight
+              </div>
+              <div class="disease-scientific" id="disease-scientific">
+                Alternaria solani
+              </div>
+            </div>
+            <div class="confidence-badge" id="confidence-badge">
+              96.7% Confidence
+            </div>
+          </div>
+
+          <div class="severity-indicator">
+            <div class="severity-label">Disease Severity:</div>
+            <div class="severity-level">
+              <div class="severity-dot active"></div>
+              <div class="severity-dot active"></div>
+              <div class="severity-dot"></div>
+              <div class="severity-dot"></div>
+              <div class="severity-dot"></div>
+            </div>
+            <span id="severity-text">Moderate</span>
+          </div>
+
+          <div class="symptoms">
+            <h4>
+              <i class="fas fa-exclamation-triangle"></i> Key Symptoms
+              Identified
+            </h4>
+            <ul id="symptoms-list">
+              <li>Dark brown spots with concentric rings</li>
+              <li>Yellow halos around lesions</li>
+              <li>Lesions primarily on lower leaves</li>
+              <li>Leaf yellowing and premature drop</li>
+              <li>Target-like appearance of spots</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Detailed Information -->
+      <section class="details-grid">
+        <div class="detail-card">
+          <h4><i class="fas fa-info-circle"></i> Disease Information</h4>
+          <p id="disease-info">
+            Early blight is a common fungal disease affecting tomato plants,
+            caused by Alternaria solani. It typically appears during warm, humid
+            weather.
+          </p>
+        </div>
+
+        <div class="detail-card">
+          <h4><i class="fas fa-calendar-alt"></i> Season & Conditions</h4>
+          <p id="season-info">
+            Most prevalent in warm, humid conditions (20-30°C). Common during
+            rainy seasons and periods of high humidity.
+          </p>
+        </div>
+
+        <div class="detail-card">
+          <h4><i class="fas fa-leaf"></i> Affected Parts</h4>
+          <p id="affected-parts">
+            Primarily affects leaves, but can also infect stems and fruits in
+            severe cases.
+          </p>
+        </div>
+
+        <div class="detail-card">
+          <h4><i class="fas fa-clock"></i> Disease Progression</h4>
+          <p id="progression-info">
+            Starts on lower leaves and progresses upward. Can cause defoliation
+            and reduce yield by 30-50% if untreated.
+          </p>
+        </div>
+      </section>
+
+      <!-- Treatment Recommendations -->
+      <section class="treatment-section">
+        <h3><i class="fas fa-stethoscope"></i> Treatment Recommendations</h3>
+
+        <div class="treatment-options">
+          <div class="treatment-card chemical">
+            <div class="treatment-header">
+              <i class="fas fa-flask"></i>
+              <h4>Chemical Control</h4>
+            </div>
+            <ul id="chemical-treatment">
+              <li>Apply chlorothalonil (Bravo) every 7-10 days</li>
+              <li>Use mancozeb as protective spray</li>
+              <li>Azoxystrobin (Quadris) for systemic control</li>
+              <li>Pyraclostrobin (Cabrio) for resistant strains</li>
+              <li>Alternate fungicides to prevent resistance</li>
+            </ul>
+          </div>
+
+          <div class="treatment-card organic">
+            <div class="treatment-header">
+              <i class="fas fa-leaf"></i>
+              <h4>Organic Control</h4>
+            </div>
+            <ul id="organic-treatment">
+              <li>Copper fungicide sprays weekly</li>
+              <li>Bacillus subtilis (Serenade) applications</li>
+              <li>Neem oil spray every 10-14 days</li>
+              <li>Compost tea as foliar spray</li>
+              <li>Baking soda solution (1 tbsp/gal water)</li>
+            </ul>
+          </div>
+
+          <div class="treatment-card cultural">
+            <div class="treatment-header">
+              <i class="fas fa-tractor"></i>
+              <h4>Cultural Practices</h4>
+            </div>
+            <ul id="cultural-practices">
+              <li>Remove and destroy infected leaves</li>
+              <li>Improve air circulation through pruning</li>
+              <li>Avoid overhead watering</li>
+              <li>Practice crop rotation (3-4 years)</li>
+              <li>Use resistant tomato varieties</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prevention Measures -->
+      <section class="prevention-section">
+        <h3><i class="fas fa-shield-alt"></i> Prevention & Management</h3>
+
+        <div class="prevention-steps">
+          <div class="prevention-step">
+            <div class="step-number">1</div>
+            <h5>Early Detection</h5>
+            <p>
+              Regularly inspect plants, especially lower leaves. Use AgriDetect
+              for early diagnosis.
+            </p>
+          </div>
+
+          <div class="prevention-step">
+            <div class="step-number">2</div>
+            <h5>Sanitation</h5>
+            <p>
+              Remove plant debris at season end. Sterilize tools between uses.
+            </p>
+          </div>
+
+          <div class="prevention-step">
+            <div class="step-number">3</div>
+            <h5>Proper Spacing</h5>
+            <p>Maintain adequate spacing between plants for air circulation.</p>
+          </div>
+
+          <div class="prevention-step">
+            <div class="step-number">4</div>
+            <h5>Water Management</h5>
+            <p>Water at base of plants. Avoid late afternoon watering.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Treatment Timeline -->
+      <section class="treatment-section">
+        <h3>
+          <i class="fas fa-calendar-check"></i> Recommended Treatment Schedule
+        </h3>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-date">Immediate (Day 1-3)</div>
+            <div class="timeline-content">
+              Remove infected leaves. Apply first fungicide treatment. Improve
+              growing conditions.
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">Weekly (Week 1-4)</div>
+            <div class="timeline-content">
+              Apply fungicide every 7 days. Monitor new growth. Maintain proper
+              watering.
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">Bi-weekly (Week 5-8)</div>
+            <div class="timeline-content">
+              Reduce to bi-weekly applications if disease is controlled.
+              Continue monitoring.
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">Preventive (Ongoing)</div>
+            <div class="timeline-content">
+              Maintain preventive sprays during humid weather. Regular plant
+              inspection.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-section no-print">
+        <h3>Save or Share Report</h3>
+        <p>
+          Download this report for future reference or share with agricultural
+          experts.
+        </p>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="downloadPDF()">
+            <i class="fas fa-file-pdf"></i> Download PDF Report
+          </button>
+          <button class="btn btn-secondary" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Report
+          </button>
+          <button class="btn btn-secondary" onclick="shareReport()">
+            <i class="fas fa-share-alt"></i> Share Report
+          </button>
+          <button class="btn btn-secondary" onclick="newAnalysis()">
+            <i class="fas fa-redo"></i> New Analysis
+          </button>
+        </div>
+
+        <div
+          style="
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+          "
+        >
+          <p class="text-muted" style="font-size: 0.9rem">
+            <i class="fas fa-exclamation-circle"></i> Note: This report is for
+            informational purposes only. Consult with a local agricultural
+            expert for specific treatment advice.
+          </p>
+        </div>
+      </section>
+
+      <!-- Expert Consultation -->
+      <section class="prevention-section no-print">
+        <h3><i class="fas fa-user-md"></i> Expert Consultation</h3>
+        <p>
+          Need professional advice? Connect with agricultural experts in your
+          area.
+        </p>
+
+        <div class="action-buttons" style="margin-top: 1rem">
+          <button class="btn btn-primary" onclick="findExpert()">
+            <i class="fas fa-search"></i> Find Local Expert
+          </button>
+          <button class="btn btn-secondary" onclick="scheduleConsultation()">
+            <i class="fas fa-calendar-plus"></i> Schedule Consultation
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4><i class="fas fa-leaf"></i> AgriDetect</h4>
+          <p>AI-powered disease detection system for sustainable agriculture</p>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="/">Home</a>
+          <a href="/dataset" target="_blank">Dataset</a>
+          <a href="/feedback" target="_blank">Feedback</a>
+          <a href="/tutorial" target="_blank">Tutorial</a>
+        </div>
+        <div class="footer-section">
+          <h4>Report Assistance</h4>
+          <a href="#" onclick="downloadPDF()">Download Report</a>
+          <a href="#" onclick="window.print()">Print Report</a>
+          <a href="#" onclick="shareReport()">Share Report</a>
+          <a href="#" onclick="newAnalysis()">New Analysis</a>
+        </div>
+        <div class="footer-section">
+          <h4>Emergency Contact</h4>
+          <p>
+            <i class="fas fa-phone-alt"></i> Emergency Hotline: 1-800-AGR-IDET
+          </p>
+          <p><i class="fas fa-envelope"></i> urgent@agridetect.com</p>
+          <p><i class="fas fa-clock"></i> 24/7 Emergency Support</p>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>
+          © 2024 AgriDetect. All rights reserved. |
+          <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> |
+          <a href="#">Medical Disclaimer</a>
+        </p>
+        <p style="font-size: 0.9rem; margin-top: 0.5rem; color: #888">
+          <i class="fas fa-exclamation-triangle"></i> Disclaimer: This analysis
+          is based on AI interpretation of provided images. Always consult with
+          qualified agricultural professionals for definitive diagnosis and
+          treatment.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Print Footer -->
+    <div
+      class="print-only"
+      style="
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ddd;
+        font-size: 0.8rem;
+      "
+    >
+      <p>
+        © 2024 AgriDetect. Report ID: AD-20241026-1430-1234 | Generated on:
+        October 26, 2024, 14:30
+      </p>
+      <p>
+        <strong>Disclaimer:</strong> This report is for informational purposes
+        only. Consult with agricultural experts for treatment.
+      </p>
+      <p>Contact: support@agridetect.com | Website: www.agridetect.com</p>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Set current date and time
+        const now = new Date();
+        const options = {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        };
+        document.getElementById("report-date").textContent =
+          now.toLocaleDateString("en-US", options);
+
+        // Generate random report ID
+        function generateReportId() {
+          const date = now.toISOString().slice(0, 10).replace(/-/g, "");
+          const time = now.toTimeString().slice(0, 5).replace(/:/g, "");
+          const random = Math.floor(1000 + Math.random() * 9000);
+          return `${date}-${time}-${random}`;
+        }
+
+        document.getElementById("report-id").textContent = generateReportId();
+
+        // Load result data from URL parameters or localStorage
+        function loadResultData() {
+          // In a real application, this would come from the backend
+          // For demo, we'll use sample data
+          const sampleData = {
+            disease: "Tomato Early Blight",
+            confidence: "96.7%",
+            severity: "Moderate",
+            fileName: "tomato_leaf_001.jpg",
+            fileSize: "2.4 MB",
+            analysisTime: "3.2 seconds",
+            symptoms: [
+              "Dark brown spots with concentric rings",
+              "Yellow halos around lesions",
+              "Lesions primarily on lower leaves",
+              "Leaf yellowing and premature drop",
+              "Target-like appearance of spots",
+            ],
+            diseaseInfo:
+              "Early blight is a common fungal disease affecting tomato plants, caused by Alternaria solani. It typically appears during warm, humid weather.",
+            seasonInfo:
+              "Most prevalent in warm, humid conditions (20-30°C). Common during rainy seasons and periods of high humidity.",
+            affectedParts:
+              "Primarily affects leaves, but can also infect stems and fruits in severe cases.",
+            progressionInfo:
+              "Starts on lower leaves and progresses upward. Can cause defoliation and reduce yield by 30-50% if untreated.",
+            chemicalTreatment: [
+              "Apply chlorothalonil (Bravo) every 7-10 days",
+              "Use mancozeb as protective spray",
+              "Azoxystrobin (Quadris) for systemic control",
+              "Pyraclostrobin (Cabrio) for resistant strains",
+              "Alternate fungicides to prevent resistance",
+            ],
+            organicTreatment: [
+              "Copper fungicide sprays weekly",
+              "Bacillus subtilis (Serenade) applications",
+              "Neem oil spray every 10-14 days",
+              "Compost tea as foliar spray",
+              "Baking soda solution (1 tbsp/gal water)",
+            ],
+            culturalPractices: [
+              "Remove and destroy infected leaves",
+              "Improve air circulation through pruning",
+              "Avoid overhead watering",
+              "Practice crop rotation (3-4 years)",
+              "Use resistant tomato varieties",
+            ],
+          };
+
+          // Update DOM with sample data
+          document.getElementById("disease-name").textContent =
+            sampleData.disease;
+          document.getElementById("confidence-badge").textContent =
+            sampleData.confidence + " Confidence";
+          document.getElementById("severity-text").textContent =
+            sampleData.severity;
+          document.getElementById("file-name").textContent =
+            sampleData.fileName;
+          document.getElementById("file-size").textContent =
+            sampleData.fileSize;
+          document.getElementById("analysis-time").textContent =
+            sampleData.analysisTime;
+          document.getElementById("disease-info").textContent =
+            sampleData.diseaseInfo;
+          document.getElementById("season-info").textContent =
+            sampleData.seasonInfo;
+          document.getElementById("affected-parts").textContent =
+            sampleData.affectedParts;
+          document.getElementById("progression-info").textContent =
+            sampleData.progressionInfo;
+
+          // Update lists
+          const symptomsList = document.getElementById("symptoms-list");
+          symptomsList.innerHTML = "";
+          sampleData.symptoms.forEach((symptom) => {
+            const li = document.createElement("li");
+            li.textContent = symptom;
+            symptomsList.appendChild(li);
+          });
+
+          const chemicalList = document.getElementById("chemical-treatment");
+          chemicalList.innerHTML = "";
+          sampleData.chemicalTreatment.forEach((treatment) => {
+            const li = document.createElement("li");
+            li.textContent = treatment;
+            chemicalList.appendChild(li);
+          });
+
+          const organicList = document.getElementById("organic-treatment");
+          organicList.innerHTML = "";
+          sampleData.organicTreatment.forEach((treatment) => {
+            const li = document.createElement("li");
+            li.textContent = treatment;
+            organicList.appendChild(li);
+          });
+
+          const culturalList = document.getElementById("cultural-practices");
+          culturalList.innerHTML = "";
+          sampleData.culturalPractices.forEach((practice) => {
+            const li = document.createElement("li");
+            li.textContent = practice;
+            culturalList.appendChild(li);
+          });
+
+          // Set image preview
+          document.getElementById("result-image").innerHTML = `
+                    <img src="https://via.placeholder.com/600x400/2e7d32/ffffff?text=${encodeURIComponent(
+                      sampleData.disease
+                    )}" 
+                         alt="${
+                           sampleData.disease
+                         }" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
+                `;
+        }
+
+        loadResultData();
+
+        // Action functions
+        window.downloadPDF = function () {
+          showNotification(
+            "PDF report generation started. Download will begin shortly.",
+            "info"
+          );
+          // In real app, this would generate and download PDF
+          setTimeout(() => {
+            showNotification("PDF report downloaded successfully!", "success");
+          }, 2000);
+        };
+
+        window.shareReport = function () {
+          if (navigator.share) {
+            navigator.share({
+              title: "AgriDetect Disease Report",
+              text: `Disease Analysis: ${
+                document.getElementById("disease-name").textContent
+              }`,
+              url: window.location.href,
+            });
+          } else {
+            showNotification(
+              "Share this page using your browser's share feature or copy the URL.",
+              "info"
+            );
+          }
+        };
+
+        window.newAnalysis = function () {
+          window.location.href = "/";
+        };
+
+        window.findExpert = function () {
+          showNotification(
+            "Finding local agricultural experts in your area...",
+            "info"
+          );
+          setTimeout(() => {
+            alert(
+              "Expert finder feature would show a list of local agricultural consultants and extension services."
+            );
+          }, 1000);
+        };
+
+        window.scheduleConsultation = function () {
+          showNotification("Opening consultation scheduling system...", "info");
+          setTimeout(() => {
+            alert(
+              "This would open a calendar system to schedule a consultation with agricultural experts."
+            );
+          }, 1000);
+        };
+
+        // Show notification
+        function showNotification(message, type = "info") {
+          const notification = document.createElement("div");
+          notification.className = `notification ${type}`;
+          notification.innerHTML = `
+                    <i class="fas fa-${getIconForType(type)}"></i>
+                    <span>${message}</span>
+                    <button class="close-notification">&times;</button>
+                `;
+
+          document.body.appendChild(notification);
+
+          notification
+            .querySelector(".close-notification")
+            .addEventListener("click", () => {
+              notification.remove();
+            });
+
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.remove();
+            }
+          }, 5000);
+        }
+
+        function getIconForType(type) {
+          switch (type) {
+            case "success":
+              return "check-circle";
+            case "error":
+              return "exclamation-circle";
+            case "warning":
+              return "exclamation-triangle";
+            default:
+              return "info-circle";
+          }
+        }
+
+        // Mobile menu toggle
+        const mobileMenu = document.querySelector(".mobile-menu");
+        const navMenu = document.querySelector(".nav-menu");
+
+        if (mobileMenu && navMenu) {
+          mobileMenu.addEventListener("click", () => {
+            navMenu.style.display =
+              navMenu.style.display === "flex" ? "none" : "flex";
+          });
+
+          function adjustMenu() {
+            if (window.innerWidth <= 768) {
+              navMenu.style.display = "none";
+              navMenu.style.flexDirection = "column";
+              navMenu.style.position = "absolute";
+              navMenu.style.top = "100%";
+              navMenu.style.left = "0";
+              navMenu.style.width = "100%";
+              navMenu.style.background = "var(--primary-dark)";
+              navMenu.style.padding = "1rem";
+            } else {
+              navMenu.style.display = "flex";
+            }
+          }
+
+          window.addEventListener("resize", adjustMenu);
+          adjustMenu();
+        }
+
+        // Print setup
+        window.addEventListener("beforeprint", () => {
+          document.title = `AgriDetect Report - ${
+            document.getElementById("disease-name").textContent
+          }`;
+        });
+
+        window.addEventListener("afterprint", () => {
+          document.title = "Analysis Result - AgriDetect";
+        });
+      });
+    </script>
+  </body>
+</html>

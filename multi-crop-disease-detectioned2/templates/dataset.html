@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dataset - AgriDetect</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #2e7d32;
+        --primary-dark: #1b5e20;
+        --primary-light: #4caf50;
+        --secondary-color: #ff9800;
+        --dark-color: #333;
+        --light-color: #f8f9fa;
+        --gray-color: #6c757d;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        min-height: 100vh;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .dataset-hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+          url("https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80")
+            center/cover;
+        color: white;
+        text-align: center;
+        padding: 4rem 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .dataset-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      .dataset-header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .dataset-header h1 {
+        color: var(--primary-dark);
+        margin-bottom: 1rem;
+        font-size: 2.5rem;
+      }
+
+      .dataset-stats {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+        margin: 2rem 0;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 1.5rem 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        min-width: 200px;
+      }
+
+      .stat-card i {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+      }
+
+      .stat-card h3 {
+        font-size: 2rem;
+        color: var(--dark-color);
+        margin: 0.5rem 0;
+      }
+
+      .dataset-filters {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .filter-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .filter-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-color);
+      }
+
+      .filter-select {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-family: "Poppins", sans-serif;
+        font-size: 1rem;
+        background: white;
+      }
+
+      .search-box {
+        position: relative;
+        margin-top: 1rem;
+      }
+
+      .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-color);
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 0.8rem 1rem 0.8rem 3rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-family: "Poppins", sans-serif;
+        font-size: 1rem;
+      }
+
+      .disease-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .disease-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .disease-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      }
+
+      .disease-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #2e7d32, #4caf50);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+      }
+
+      .disease-content {
+        padding: 1.5rem;
+      }
+
+      .disease-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .disease-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark-color);
+      }
+
+      .disease-crop {
+        background: var(--primary-light);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+      }
+
+      .disease-samples {
+        color: var(--gray-color);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+
+      .disease-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .disease-tag {
+        background: #e8f5e9;
+        color: var(--primary-dark);
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+      }
+
+      .disease-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .btn-small {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .dataset-info {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 3rem 0;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .info-card {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+      }
+
+      .info-card h4 {
+        color: var(--primary-dark);
+        margin-bottom: 0.5rem;
+      }
+
+      .download-section {
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark),
+          var(--primary-color)
+        );
+        color: white;
+        padding: 3rem;
+        border-radius: 15px;
+        text-align: center;
+        margin: 3rem 0;
+      }
+
+      .download-options {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 2px solid white;
+        color: white;
+      }
+
+      .btn-outline:hover {
+        background: white;
+        color: var(--primary-color);
+      }
+
+      @media (max-width: 768px) {
+        .dataset-stats {
+          gap: 1rem;
+        }
+
+        .stat-card {
+          min-width: 150px;
+          padding: 1rem;
+        }
+
+        .disease-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .download-options {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <i class="fas fa-leaf"></i>
+          <span>AgriDetect</span>
+        </div>
+        <ul class="nav-menu">
+          <li>
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+          </li>
+          <li>
+            <a href="/dataset" class="active"
+              ><i class="fas fa-database"></i> Dataset</a
+            >
+          </li>
+          <li>
+            <a href="/feedback" target="_blank"
+              ><i class="fas fa-comment-dots"></i> Feedback</a
+            >
+          </li>
+          <li>
+            <a href="/tutorial" target="_blank"
+              ><i class="fas fa-graduation-cap"></i> Tutorial</a
+            >
+          </li>
+        </ul>
+        <div class="mobile-menu">
+          <i class="fas fa-bars"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="dataset-hero">
+      <div class="hero-content">
+        <h1>Comprehensive Disease Dataset</h1>
+        <p class="subtitle">
+          Explore our extensive collection of crop disease images and
+          information
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="dataset-container">
+      <!-- Dataset Stats -->
+      <div class="dataset-stats">
+        <div class="stat-card">
+          <i class="fas fa-seedling"></i>
+          <h3>25+</h3>
+          <p>Crop Types</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-bug"></i>
+          <h3>50+</h3>
+          <p>Diseases</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-images"></i>
+          <h3>25,000+</h3>
+          <p>Images</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-check-circle"></i>
+          <h3>95%</h3>
+          <p>Accuracy</p>
+        </div>
+      </div>
+
+      <!-- Dataset Header -->
+      <div class="dataset-header">
+        <h1><i class="fas fa-database"></i> Disease Categories</h1>
+        <p>Browse through our comprehensive collection of crop diseases</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="dataset-filters">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="crop-filter"
+              ><i class="fas fa-filter"></i> Filter by Crop</label
+            >
+            <select id="crop-filter" class="filter-select">
+              <option value="all">All Crops</option>
+              <option value="apple">Apple</option>
+              <option value="tomato">Tomato</option>
+              <option value="potato">Potato</option>
+              <option value="grape">Grape</option>
+              <option value="corn">Corn</option>
+              <option value="lemon">Lemon</option>
+              <option value="watermelon">Watermelon</option>
+              <option value="strawberry">Strawberry</option>
+              <option value="peach">Peach</option>
+              <option value="pepper">Pepper</option>
+              <option value="cherry">Cherry</option>
+              <option value="eggplant">Eggplant</option>
+              <option value="pomegranate">Pomegranate</option>
+              <option value="custard-apple">Custard Apple</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="status-filter"
+              ><i class="fas fa-heartbeat"></i> Filter by Status</label
+            >
+            <select id="status-filter" class="filter-select">
+              <option value="all">All Status</option>
+              <option value="diseased">Diseased</option>
+              <option value="healthy">Healthy</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="disease-search"
+            placeholder="Search diseases..."
+          />
+        </div>
+      </div>
+
+      <!-- Disease Grid -->
+      <div class="disease-grid" id="disease-grid">
+        <!-- Apple Diseases -->
+        <div class="disease-card" data-crop="apple" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #e53935, #ef5350)"
+          >
+            <i class="fas fa-apple-alt"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Apple Scab</h3>
+              <span class="disease-crop">Apple</span>
+            </div>
+            <p class="disease-samples">2,500+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Leaf Disease</span>
+              <span class="disease-tag">Common</span>
+            </div>
+            <p>
+              Venturia inaequalis causes olive-green to black spots on leaves
+              and fruits.
+            </p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Apple_Scab')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Apple_Scab')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="disease-card" data-crop="apple" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #5d4037, #8d6e63)"
+          >
+            <i class="fas fa-apple-alt"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Apple Black Rot</h3>
+              <span class="disease-crop">Apple</span>
+            </div>
+            <p class="disease-samples">1,800+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Fruit Rot</span>
+            </div>
+            <p>Botryosphaeria obtusa causes fruit rot and leaf spots.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Apple_Black_Rot')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Apple_Black_Rot')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="disease-card" data-crop="apple" data-status="healthy">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #43a047, #66bb6a)"
+          >
+            <i class="fas fa-apple-alt"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Apple Healthy</h3>
+              <span class="disease-crop">Apple</span>
+            </div>
+            <p class="disease-samples">3,000+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Healthy</span>
+              <span class="disease-tag">Reference</span>
+            </div>
+            <p>Healthy apple leaves for comparison and model training.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Apple_Healthy')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Apple_Healthy')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tomato Diseases -->
+        <div class="disease-card" data-crop="tomato" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #d84315, #ff5722)"
+          >
+            <i class="fas fa-pepper-hot"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Tomato Early Blight</h3>
+              <span class="disease-crop">Tomato</span>
+            </div>
+            <p class="disease-samples">2,200+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Common</span>
+              <span class="disease-tag">Leaf Spot</span>
+            </div>
+            <p>Alternaria solani causes target-like spots on leaves.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Tomato_Early_blight')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Tomato_Early_blight')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="disease-card" data-crop="tomato" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #6a1b9a, #9c27b0)"
+          >
+            <i class="fas fa-pepper-hot"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Tomato Late Blight</h3>
+              <span class="disease-crop">Tomato</span>
+            </div>
+            <p class="disease-samples">1,900+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Serious</span>
+              <span class="disease-tag">Destructive</span>
+            </div>
+            <p>Phytophthora infestans causes rapid plant destruction.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Tomato_Late_blight')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Tomato_Late_blight')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="disease-card" data-crop="tomato" data-status="healthy">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #43a047, #66bb6a)"
+          >
+            <i class="fas fa-pepper-hot"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Tomato Healthy</h3>
+              <span class="disease-crop">Tomato</span>
+            </div>
+            <p class="disease-samples">2,800+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Healthy</span>
+              <span class="disease-tag">Reference</span>
+            </div>
+            <p>Healthy tomato plants for comparison and model training.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Tomato_Healthy')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Tomato_Healthy')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Potato Diseases -->
+        <div class="disease-card" data-crop="potato" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #ff8f00, #ffa726)"
+          >
+            <i class="fas fa-potato"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Potato Early Blight</h3>
+              <span class="disease-crop">Potato</span>
+            </div>
+            <p class="disease-samples">2,100+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Common</span>
+            </div>
+            <p>Alternaria solani causes concentric rings on leaves.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Potato_Early_blight')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Potato_Early_blight')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="disease-card" data-crop="potato" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #37474f, #546e7a)"
+          >
+            <i class="fas fa-potato"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Potato Late Blight</h3>
+              <span class="disease-crop">Potato</span>
+            </div>
+            <p class="disease-samples">2,300+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Devastating</span>
+            </div>
+            <p>Phytophthora infestans causes Irish Potato Famine disease.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Potato_Late_blight')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Potato_Late_blight')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grape Diseases -->
+        <div class="disease-card" data-crop="grape" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #7b1fa2, #9c27b0)"
+          >
+            <i class="fas fa-grapes"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Grape Black Rot</h3>
+              <span class="disease-crop">Grape</span>
+            </div>
+            <p class="disease-samples">1,700+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Fruit Rot</span>
+            </div>
+            <p>Guignardia bidwellii causes black mummies on grapes.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Grape_Black_rot')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Grape_Black_rot')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corn Diseases -->
+        <div class="disease-card" data-crop="corn" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #f9a825, #fbc02d)"
+          >
+            <i class="fas fa-corn"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Corn Common Rust</h3>
+              <span class="disease-crop">Corn</span>
+            </div>
+            <p class="disease-samples">1,600+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Rust</span>
+            </div>
+            <p>Puccinia sorghi causes reddish-brown pustules on leaves.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Corn_Common_rust')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Corn_Common_rust')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lemon Diseases -->
+        <div class="disease-card" data-crop="lemon" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #fdd835, #ffee58)"
+          >
+            <i class="fas fa-lemon"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Lemon Spider Mites</h3>
+              <span class="disease-crop">Lemon</span>
+            </div>
+            <p class="disease-samples">1,400+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Pest</span>
+              <span class="disease-tag">Mites</span>
+            </div>
+            <p>Tetranychus urticae causes stippling and webbing on leaves.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('Leamon_Spider_Mites')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('Leamon_Spider_Mites')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Watermelon Diseases -->
+        <div class="disease-card" data-crop="watermelon" data-status="diseased">
+          <div
+            class="disease-image"
+            style="background: linear-gradient(135deg, #e91e63, #f06292)"
+          >
+            <i class="fas fa-watermelon"></i>
+          </div>
+          <div class="disease-content">
+            <div class="disease-header">
+              <h3 class="disease-name">Watermelon Anthracnose</h3>
+              <span class="disease-crop">Watermelon</span>
+            </div>
+            <p class="disease-samples">1,300+ sample images</p>
+            <div class="disease-tags">
+              <span class="disease-tag">Fungal</span>
+              <span class="disease-tag">Fruit Rot</span>
+            </div>
+            <p>Colletotrichum orbiculare causes sunken lesions on fruits.</p>
+            <div class="disease-actions">
+              <button
+                class="btn btn-primary btn-small"
+                onclick="viewDisease('watermelon_Anthraconse')"
+              >
+                <i class="fas fa-eye"></i> View
+              </button>
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="useSample('watermelon_Anthraconse')"
+              >
+                <i class="fas fa-upload"></i> Use Sample
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dataset Information -->
+      <div class="dataset-info">
+        <h2><i class="fas fa-info-circle"></i> Dataset Information</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <h4><i class="fas fa-camera"></i> Image Collection</h4>
+            <p>
+              High-resolution images collected from agricultural research
+              stations, farms, and controlled environments.
+            </p>
+          </div>
+          <div class="info-card">
+            <h4><i class="fas fa-check-double"></i> Quality Assurance</h4>
+            <p>
+              All images are verified by agricultural experts and labeled with
+              disease information.
+            </p>
+          </div>
+          <div class="info-card">
+            <h4><i class="fas fa-balance-scale"></i> Balanced Dataset</h4>
+            <p>
+              Equal representation of healthy and diseased samples for each crop
+              type.
+            </p>
+          </div>
+          <div class="info-card">
+            <h4><i class="fas fa-sync-alt"></i> Regular Updates</h4>
+            <p>
+              Dataset is continuously updated with new diseases and crop
+              varieties.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download Section -->
+      <div class="download-section">
+        <h2><i class="fas fa-download"></i> Download Dataset</h2>
+        <p>
+          Access our comprehensive dataset for research and development purposes
+        </p>
+        <div class="download-options">
+          <button class="btn btn-outline" onclick="downloadDataset('full')">
+            <i class="fas fa-database"></i> Full Dataset (25GB)
+          </button>
+          <button class="btn btn-outline" onclick="downloadDataset('sample')">
+            <i class="fas fa-image"></i> Sample Images (500MB)
+          </button>
+          <button class="btn btn-outline" onclick="downloadDataset('metadata')">
+            <i class="fas fa-file-csv"></i> Metadata CSV
+          </button>
+        </div>
+        <p
+          class="disclaimer"
+          style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9"
+        >
+          Note: Dataset access requires research approval. Contact us for access
+          credentials.
+        </p>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4><i class="fas fa-leaf"></i> AgriDetect</h4>
+          <p>AI-powered disease detection system for sustainable agriculture</p>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-researchgate"></i></a>
+            <a href="#"><i class="fas fa-graduation-cap"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="/">Home</a>
+          <a href="/dataset">Dataset</a>
+          <a href="/feedback" target="_blank">Feedback</a>
+          <a href="/tutorial" target="_blank">Tutorial</a>
+        </div>
+        <div class="footer-section">
+          <h4>Research</h4>
+          <a href="#">Publications</a>
+          <a href="#">API Documentation</a>
+          <a href="#">Model Architecture</a>
+          <a href="#">Benchmark Results</a>
+        </div>
+        <div class="footer-section">
+          <h4>Contact Research Team</h4>
+          <p><i class="fas fa-envelope"></i> research@agridetect.com</p>
+          <p><i class="fas fa-phone"></i> +1 (555) 987-6543</p>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>
+          © 2024 AgriDetect Research. All rights reserved. | Dataset licensed
+          under CC BY-NC-SA 4.0
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Filter functionality
+        const cropFilter = document.getElementById("crop-filter");
+        const statusFilter = document.getElementById("status-filter");
+        const searchInput = document.getElementById("disease-search");
+        const diseaseCards = document.querySelectorAll(".disease-card");
+
+        function filterDiseases() {
+          const selectedCrop = cropFilter.value;
+          const selectedStatus = statusFilter.value;
+          const searchTerm = searchInput.value.toLowerCase();
+
+          diseaseCards.forEach((card) => {
+            const crop = card.getAttribute("data-crop");
+            const status = card.getAttribute("data-status");
+            const diseaseName = card
+              .querySelector(".disease-name")
+              .textContent.toLowerCase();
+
+            const cropMatch = selectedCrop === "all" || crop === selectedCrop;
+            const statusMatch =
+              selectedStatus === "all" || status === selectedStatus;
+            const searchMatch =
+              searchTerm === "" || diseaseName.includes(searchTerm);
+
+            if (cropMatch && statusMatch && searchMatch) {
+              card.style.display = "block";
+            } else {
+              card.style.display = "none";
+            }
+          });
+        }
+
+        cropFilter.addEventListener("change", filterDiseases);
+        statusFilter.addEventListener("change", filterDiseases);
+        searchInput.addEventListener("input", filterDiseases);
+
+        // View disease details
+        window.viewDisease = function (diseaseName) {
+          alert(
+            `Viewing details for: ${formatDiseaseName(
+              diseaseName
+            )}\n\nThis would open a detailed view with more information, sample images, and treatment recommendations.`
+          );
+        };
+
+        // Use sample image
+        window.useSample = function (diseaseName) {
+          // Open home page in new tab with pre-selected disease
+          const homeUrl = window.location.origin;
+          window.open(homeUrl, "_blank");
+
+          // In a real application, you would pass the disease name to the home page
+          // and automatically load the sample image
+          alert(
+            `Opening home page to analyze sample image of: ${formatDiseaseName(
+              diseaseName
+            )}`
+          );
+        };
+
+        // Download dataset
+        window.downloadDataset = function (type) {
+          if (type === "full") {
+            alert(
+              "Full dataset download requires research approval. Please contact research@agridetect.com for access."
+            );
+          } else if (type === "sample") {
+            alert(
+              "Sample dataset download initiated. Check your email for download link."
+            );
+          } else if (type === "metadata") {
+            // Create and download sample CSV
+            const csvContent =
+              "data:text/csv;charset=utf-8," +
+              "Disease Name,Crop,Status,Samples,First Detected\n" +
+              "Apple_Scab,Apple,Diseased,2500,2023-01-15\n" +
+              "Apple_Black_Rot,Apple,Diseased,1800,2023-02-20\n" +
+              "Apple_Healthy,Apple,Healthy,3000,2023-03-10\n" +
+              "Tomato_Early_blight,Tomato,Diseased,2200,2023-01-25\n" +
+              "Tomato_Late_blight,Tomato,Diseased,1900,2023-02-15";
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "agridetect_metadata_sample.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+        };
+
+        function formatDiseaseName(disease) {
+          return disease
+            .replace(/_/g, " ")
+            .replace(/([A-Z])/g, " $1")
+            .trim();
+        }
+
+        // Mobile menu toggle
+        const mobileMenu = document.querySelector(".mobile-menu");
+        const navMenu = document.querySelector(".nav-menu");
+
+        mobileMenu.addEventListener("click", () => {
+          navMenu.style.display =
+            navMenu.style.display === "flex" ? "none" : "flex";
+        });
+
+        // Adjust menu for mobile
+        function adjustMenu() {
+          if (window.innerWidth <= 768) {
+            navMenu.style.display = "none";
+            navMenu.style.flexDirection = "column";
+            navMenu.style.position = "absolute";
+            navMenu.style.top = "100%";
+            navMenu.style.left = "0";
+            navMenu.style.width = "100%";
+            navMenu.style.background = "var(--primary-dark)";
+            navMenu.style.padding = "1rem";
+          } else {
+            navMenu.style.display = "flex";
+          }
+        }
+
+        window.addEventListener("resize", adjustMenu);
+        adjustMenu();
+      });
+    </script>
+  </body>
+</html>

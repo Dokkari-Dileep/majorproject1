@@ -1,0 +1,16 @@
+{
+    "Apple_Scab": {
+        "symptoms": "Olive-green to black spots on leaves and fruits, leaves may yellow and drop prematurely",
+        "treatment": "Apply fungicides containing myclobutanil, fenarimol, or triforine during spring",
+        "prevention": "Remove fallen leaves, prune for better air circulation, use resistant varieties",
+        "chemical_control": "Captan, Mancozeb, Sulfur-based fungicides",
+        "organic_control": "Neem oil, Baking soda spray, Copper fungicide applications"
+    },
+    "Tomato_Early_blight": {
+        "symptoms": "Dark brown spots with concentric rings on lower leaves, yellow halos around spots",
+        "treatment": "Remove infected leaves, apply chlorothalonil or copper-based fungicides",
+        "prevention": "Crop rotation, proper spacing, avoid overhead watering",
+        "chemical_control": "Chlorothalonil, Mancozeb, Azoxystrobin",
+        "organic_control": "Copper fungicide, Bacillus subtilis, proper sanitation"
+    }
+}

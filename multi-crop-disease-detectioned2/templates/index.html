@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriDetect - Multi-Crop Disease Detection</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Additional inline styles for better appearance */
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        min-height: 100vh;
+      }
+
+      .hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+          url("https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80")
+            center/cover;
+        color: white;
+        text-align: center;
+        padding: 5rem 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .upload-box {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border: 3px dashed #2e7d32;
+        border-radius: 15px;
+        padding: 3rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .upload-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(46, 125, 50, 0.2);
+      }
+
+      .crop-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f5f9f5 100%);
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+      }
+
+      .crop-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        border-color: #2e7d32;
+      }
+
+      .result-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f0f9f0 100%);
+        border-left: 5px solid #2e7d32;
+      }
+
+      .treatment-option {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .how-it-works {
+        background: white;
+        border-radius: 15px;
+        padding: 3rem;
+        margin: 3rem 0;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .step {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: 10px;
+        transition: transform 0.3s ease;
+      }
+
+      .step:hover {
+        transform: translateY(-10px);
+      }
+
+      .step-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #2e7d32, #4caf50);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin: 0 auto 1rem;
+      }
+
+      .progress {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        margin-top: 1rem;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #2e7d32, #4caf50);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .success-icon {
+        font-size: 4rem;
+        color: #4caf50;
+        margin-bottom: 1.5rem;
+      }
+
+      .social-icons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .social-icons a {
+        color: #2e7d32;
+        font-size: 1.2rem;
+        transition: color 0.3s ease;
+      }
+
+      .social-icons a:hover {
+        color: #1b5e20;
+      }
+
+      .newsletter {
+        margin-top: 1rem;
+      }
+
+      .newsletter input {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+      }
+
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 1002;
+        animation: slideIn 0.3s ease;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .notification.success {
+        background: #4caf50;
+      }
+      .notification.error {
+        background: #f44336;
+      }
+      .notification.warning {
+        background: #ff9800;
+      }
+      .notification.info {
+        background: #2196f3;
+      }
+
+      .close-notification {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        margin-left: auto;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* Mobile responsiveness */
+      @media (max-width: 768px) {
+        .hero-content h1 {
+          font-size: 2rem;
+        }
+
+        .steps {
+          grid-template-columns: 1fr;
+        }
+
+        .preview-content {
+          flex-direction: column;
+        }
+
+        #image-preview {
+          width: 100%;
+          height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <i class="fas fa-leaf"></i>
+          <span>AgriDetect</span>
+        </div>
+        <ul class="nav-menu">
+          <li>
+            <a href="/" class="active"><i class="fas fa-home"></i> Home</a>
+          </li>
+          <li>
+            <a href="/dataset" target="_blank"
+              ><i class="fas fa-database"></i> Dataset</a
+            >
+          </li>
+          <li>
+            <a href="/feedback" target="_blank"
+              ><i class="fas fa-comment-dots"></i> Feedback</a
+            >
+          </li>
+          <li>
+            <a href="/tutorial" target="_blank"
+              ><i class="fas fa-graduation-cap"></i> Tutorial</a
+            >
+          </li>
+        </ul>
+        <div class="mobile-menu">
+          <i class="fas fa-bars"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Intelligent Crop Disease Detection</h1>
+        <p class="subtitle">
+          AI-powered system for detecting diseases across multiple crops with
+          95%+ accuracy
+        </p>
+        <div class="stats">
+          <div class="stat-item">
+            <i class="fas fa-seedling"></i>
+            <span>25+ Crops</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-bug"></i>
+            <span>50+ Diseases</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-robot"></i>
+            <span>AI Detection</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-clock"></i>
+            <span>Real-time Results</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+      <section class="upload-section">
+        <h2><i class="fas fa-upload"></i> Upload Leaf Image for Analysis</h2>
+        <p class="section-description">
+          Upload a leaf image or capture using camera to detect disease
+        </p>
+
+        <div class="upload-options">
+          <div class="upload-option active" id="upload-tab">
+            <i class="fas fa-file-upload"></i>
+            <span>Upload Image</span>
+          </div>
+          <div class="upload-option" id="camera-tab">
+            <i class="fas fa-camera"></i>
+            <span>Use Camera</span>
+          </div>
+          <div class="upload-option" id="dataset-tab">
+            <i class="fas fa-database"></i>
+            <span>From Dataset</span>
+          </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-area" id="upload-area">
+          <div class="upload-box" id="drop-zone">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h3>Drag & Drop Leaf Image</h3>
+            <p>or click to browse files</p>
+            <p class="file-types">Supported: JPG, PNG, JPEG (Max 16MB)</p>
+            <input type="file" id="file-input" accept="image/*" hidden />
+            <button
+              class="btn btn-primary"
+              onclick="document.getElementById('file-input').click()"
+            >
+              <i class="fas fa-folder-open"></i> Browse Files
+            </button>
+          </div>
+
+          <!-- Camera Capture -->
+          <div
+            class="camera-container"
+            id="camera-container"
+            style="display: none"
+          >
+            <div class="camera-box">
+              <video id="camera-preview" autoplay playsinline></video>
+              <div class="camera-controls">
+                <button class="btn btn-secondary" id="switch-camera">
+                  <i class="fas fa-sync-alt"></i> Switch Camera
+                </button>
+                <button class="btn btn-primary" id="capture-btn">
+                  <i class="fas fa-camera"></i> Capture
+                </button>
+              </div>
+            </div>
+            <canvas id="capture-canvas" hidden></canvas>
+          </div>
+
+          <!-- Dataset Selection -->
+          <div
+            class="dataset-container"
+            id="dataset-container"
+            style="display: none"
+          >
+            <div class="dataset-selector">
+              <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input
+                  type="text"
+                  id="dataset-search"
+                  placeholder="Search diseases..."
+                />
+              </div>
+              <div class="dataset-grid" id="dataset-grid">
+                <!-- Dataset items will be loaded here -->
+                <div class="dataset-item" data-disease="Apple_Scab">
+                  <i class="fas fa-apple-alt"></i>
+                  <h5>Apple Scab</h5>
+                  <p>Leaf fungal disease</p>
+                </div>
+                <div class="dataset-item" data-disease="Tomato_Early_blight">
+                  <i class="fas fa-pepper-hot"></i>
+                  <h5>Tomato Early Blight</h5>
+                  <p>Common tomato disease</p>
+                </div>
+                <div class="dataset-item" data-disease="Potato_Late_blight">
+                  <i class="fas fa-potato"></i>
+                  <h5>Potato Late Blight</h5>
+                  <p>Serious potato disease</p>
+                </div>
+                <div class="dataset-item" data-disease="Grape_Black_rot">
+                  <i class="fas fa-grapes"></i>
+                  <h5>Grape Black Rot</h5>
+                  <p>Grapevine disease</p>
+                </div>
+                <div class="dataset-item" data-disease="Corn_Common_rust">
+                  <i class="fas fa-corn"></i>
+                  <h5>Corn Common Rust</h5>
+                  <p>Corn leaf disease</p>
+                </div>
+                <div class="dataset-item" data-disease="Strawberry_Leaf_scorch">
+                  <i class="fas fa-strawberry"></i>
+                  <h5>Strawberry Leaf Scorch</h5>
+                  <p>Strawberry disease</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Image Preview -->
+        <div
+          class="preview-container"
+          id="preview-container"
+          style="display: none"
+        >
+          <h4>Selected Image Preview</h4>
+          <div class="preview-content">
+            <img id="image-preview" src="" alt="Preview" />
+            <div class="preview-info">
+              <h5 id="preview-filename"></h5>
+              <p id="preview-size"></p>
+              <button class="btn btn-primary" id="analyze-btn">
+                <i class="fas fa-search"></i> Analyze for Disease
+              </button>
+              <button class="btn btn-secondary" id="remove-btn">
+                <i class="fas fa-trash"></i> Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div
+          class="results-container"
+          id="results-container"
+          style="display: none"
+        >
+          <h3><i class="fas fa-clipboard-check"></i> Analysis Results</h3>
+          <div class="results-content">
+            <div class="result-card">
+              <div class="result-header">
+                <h4 id="disease-name"></h4>
+                <span class="confidence-badge" id="confidence-badge"></span>
+              </div>
+
+              <div class="result-details">
+                <div class="detail-section">
+                  <h5><i class="fas fa-exclamation-triangle"></i> Symptoms</h5>
+                  <p id="symptoms-text">Loading...</p>
+                </div>
+
+                <div class="detail-section">
+                  <h5><i class="fas fa-stethoscope"></i> Treatment</h5>
+                  <p id="treatment-text">Loading...</p>
+                </div>
+
+                <div class="detail-section">
+                  <h5><i class="fas fa-shield-alt"></i> Prevention</h5>
+                  <p id="prevention-text">Loading...</p>
+                </div>
+
+                <div class="treatment-options">
+                  <div class="treatment-option chemical">
+                    <h6><i class="fas fa-flask"></i> Chemical Control</h6>
+                    <p id="chemical-control">Loading...</p>
+                  </div>
+                  <div class="treatment-option organic">
+                    <h6><i class="fas fa-leaf"></i> Organic Control</h6>
+                    <p id="organic-control">Loading...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-primary" id="save-report">
+                <i class="fas fa-download"></i> Save Report
+              </button>
+              <button class="btn btn-secondary" onclick="window.print()">
+                <i class="fas fa-print"></i> Print
+              </button>
+              <button class="btn btn-secondary" id="new-analysis">
+                <i class="fas fa-redo"></i> New Analysis
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Supported Crops -->
+      <section class="crops-section">
+        <h2><i class="fas fa-tractor"></i> Supported Crops & Diseases</h2>
+        <div class="crops-grid">
+          <div class="crop-card">
+            <i class="fas fa-apple-alt"></i>
+            <h4>Apple</h4>
+            <p>Scab, Black Rot, Rust, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-pepper-hot"></i>
+            <h4>Tomato</h4>
+            <p>Early Blight, Late Blight, Mold, Mites</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-potato"></i>
+            <h4>Potato</h4>
+            <p>Early & Late Blight, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-grapes"></i>
+            <h4>Grape</h4>
+            <p>Black Rot, Esca, Leaf Blight, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-lemon"></i>
+            <h4>Lemon</h4>
+            <p>Spider Mites, Sooty Mould, Curl Virus</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-watermelon"></i>
+            <h4>Watermelon</h4>
+            <p>Anthracnose, Mildew, Virus, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-corn"></i>
+            <h4>Corn</h4>
+            <p>Common Rust, Leaf Blight, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-strawberry"></i>
+            <h4>Strawberry</h4>
+            <p>Leaf Scorch, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-peach"></i>
+            <h4>Peach</h4>
+            <p>Bacterial Spot, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-pepper"></i>
+            <h4>Pepper</h4>
+            <p>Bacterial Spot, Healthy</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-cherry"></i>
+            <h4>Cherry</h4>
+            <p>Healthy, Various Augmentations</p>
+          </div>
+          <div class="crop-card">
+            <i class="fas fa-eggplant"></i>
+            <h4>Eggplant</h4>
+            <p>Insect Pest, Leaf Spot, White Mold</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section class="how-it-works">
+        <h2><i class="fas fa-cogs"></i> How It Works</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-icon">1</div>
+            <h4>Upload Image</h4>
+            <p>
+              Upload a clear image of the crop leaf showing disease symptoms
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-icon">2</div>
+            <h4>AI Analysis</h4>
+            <p>Our deep learning model analyzes the image patterns</p>
+          </div>
+          <div class="step">
+            <div class="step-icon">3</div>
+            <h4>Get Results</h4>
+            <p>
+              Receive accurate disease diagnosis with treatment recommendations
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-icon">4</div>
+            <h4>Take Action</h4>
+            <p>Implement suggested treatments to protect your crops</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4><i class="fas fa-leaf"></i> AgriDetect</h4>
+          <p>AI-powered disease detection system for sustainable agriculture</p>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="/">Home</a>
+          <a href="/dataset" target="_blank">Dataset</a>
+          <a href="/feedback" target="_blank">Feedback</a>
+          <a href="/tutorial" target="_blank">Tutorial</a>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <p><i class="fas fa-envelope"></i> support@agridetect.com</p>
+          <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+          <p>
+            <i class="fas fa-map-marker-alt"></i> 123 Agri Street, Farmville
+          </p>
+        </div>
+        <div class="footer-section">
+          <h4>Newsletter</h4>
+          <p>Subscribe for updates and farming tips</p>
+          <div class="newsletter">
+            <input type="email" placeholder="Your email" />
+            <button class="btn btn-primary">Subscribe</button>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>
+          © 2024 AgriDetect. All rights reserved. |
+          <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a>
+        </p>
+      </div>
+    </footer>
+
+    <!-- Loading Modal -->
+    <div class="modal" id="loading-modal" style="display: none">
+      <div class="modal-content">
+        <div class="loader">
+          <div class="spinner"></div>
+          <h4>Analyzing Image...</h4>
+          <p>Detecting disease patterns with AI</p>
+          <div class="progress">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal" style="display: none">
+      <div class="modal-content">
+        <div class="success-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3>Analysis Complete!</h3>
+        <p>Disease detected successfully. View results below.</p>
+        <button class="btn btn-primary" id="view-results">View Results</button>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+    <script>
+      // Main JavaScript for AgriDetect Application
+      document.addEventListener("DOMContentLoaded", function () {
+        // DOM Elements
+        const fileInput = document.getElementById("file-input");
+        const dropZone = document.getElementById("drop-zone");
+        const imagePreview = document.getElementById("image-preview");
+        const previewContainer = document.getElementById("preview-container");
+        const analyzeBtn = document.getElementById("analyze-btn");
+        const resultsContainer = document.getElementById("results-container");
+        const loadingModal = document.getElementById("loading-modal");
+        const successModal = document.getElementById("success-modal");
+        const uploadTab = document.getElementById("upload-tab");
+        const cameraTab = document.getElementById("camera-tab");
+        const datasetTab = document.getElementById("dataset-tab");
+        const uploadArea = document.getElementById("upload-area");
+        const cameraContainer = document.getElementById("camera-container");
+        const datasetContainer = document.getElementById("dataset-container");
+        const newAnalysisBtn = document.getElementById("new-analysis");
+        const saveReportBtn = document.getElementById("save-report");
+
+        // Current state
+        let currentImage = null;
+        let currentImageFile = null;
+
+        // Tab Switching
+        uploadTab.addEventListener("click", () => switchTab("upload"));
+        cameraTab.addEventListener("click", () => switchTab("camera"));
+        datasetTab.addEventListener("click", () => switchTab("dataset"));
+
+        // File input change handler
+        fileInput.addEventListener("change", handleFileSelect);
+
+        // Drag and drop functionality
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.style.borderColor = "#2e7d32";
+          dropZone.style.background = "#f0f7f0";
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.style.borderColor = "#ddd";
+          dropZone.style.background = "#f8f9fa";
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.style.borderColor = "#ddd";
+          dropZone.style.background = "#f8f9fa";
+
+          const files = e.dataTransfer.files;
+          if (files.length > 0) {
+            handleFile(files[0]);
+          }
+        });
+
+        // Click to upload
+        dropZone.addEventListener("click", () => {
+          fileInput.click();
+        });
+
+        // Dataset item click
+        document.querySelectorAll(".dataset-item").forEach((item) => {
+          item.addEventListener("click", function () {
+            const disease = this.getAttribute("data-disease");
+            loadSampleImage(disease);
+          });
+        });
+
+        // Analyze button click
+        analyzeBtn.addEventListener("click", analyzeImage);
+
+        // New analysis button
+        if (newAnalysisBtn) {
+          newAnalysisBtn.addEventListener("click", resetAnalysis);
+        }
+
+        // Remove button
+        document
+          .getElementById("remove-btn")
+          ?.addEventListener("click", resetAnalysis);
+
+        // Save report button
+        if (saveReportBtn) {
+          saveReportBtn.addEventListener("click", saveReport);
+        }
+
+        // View results button
+        document
+          .getElementById("view-results")
+          ?.addEventListener("click", function () {
+            successModal.style.display = "none";
+            resultsContainer.scrollIntoView({ behavior: "smooth" });
+          });
+
+        // Functions
+        function switchTab(tabName) {
+          // Update active tab
+          document.querySelectorAll(".upload-option").forEach((opt) => {
+            opt.classList.remove("active");
+          });
+
+          if (tabName === "upload") {
+            uploadTab.classList.add("active");
+            uploadArea.style.display = "block";
+            cameraContainer.style.display = "none";
+            datasetContainer.style.display = "none";
+            if (window.stopCamera) stopCamera();
+          } else if (tabName === "camera") {
+            cameraTab.classList.add("active");
+            uploadArea.style.display = "none";
+            cameraContainer.style.display = "block";
+            datasetContainer.style.display = "none";
+            if (window.initializeCamera) initializeCamera();
+          } else if (tabName === "dataset") {
+            datasetTab.classList.add("active");
+            uploadArea.style.display = "none";
+            cameraContainer.style.display = "none";
+            datasetContainer.style.display = "block";
+            if (window.stopCamera) stopCamera();
+          }
+        }
+
+        function handleFileSelect(event) {
+          const file = event.target.files[0];
+          if (file) {
+            handleFile(file);
+          }
+        }
+
+        function handleFile(file) {
+          // Validate file type
+          const validTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/jpg",
+            "image/webp",
+          ];
+          if (!validTypes.includes(file.type)) {
+            showNotification(
+              "Please upload a valid image file (JPEG, PNG, WEBP)",
+              "error"
+            );
+            return;
+          }
+
+          // Validate file size (16MB max)
+          if (file.size > 16 * 1024 * 1024) {
+            showNotification("File size must be less than 16MB", "error");
+            return;
+          }
+
+          currentImageFile = file;
+
+          // Create object URL for preview
+          const objectUrl = URL.createObjectURL(file);
+          imagePreview.src = objectUrl;
+
+          // Update preview info
+          document.getElementById("preview-filename").textContent = file.name;
+          document.getElementById(
+            "preview-size"
+          ).textContent = `Size: ${formatFileSize(file.size)}`;
+
+          // Show preview container
+          previewContainer.style.display = "block";
+
+          // Hide results if any
+          resultsContainer.style.display = "none";
+
+          // Scroll to preview
+          previewContainer.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
+
+        function loadSampleImage(diseaseName) {
+          // In a real application, you would load actual sample images
+          // For now, we'll simulate with a placeholder
+          showNotification(
+            `Loading sample image for ${formatDiseaseName(diseaseName)}`,
+            "info"
+          );
+
+          // Simulate loading an image
+          setTimeout(() => {
+            // Create a mock file object
+            const mockFile = {
+              name: `${diseaseName}_sample.jpg`,
+              size: 2048000, // 2MB
+              type: "image/jpeg",
+            };
+
+            // Create a placeholder image URL
+            const placeholderUrl = `https://via.placeholder.com/600x400/2e7d32/ffffff?text=${encodeURIComponent(
+              diseaseName.replace("_", "+")
+            )}`;
+
+            // Update preview
+            imagePreview.src = placeholderUrl;
+            document.getElementById("preview-filename").textContent =
+              mockFile.name;
+            document.getElementById(
+              "preview-size"
+            ).textContent = `Size: 2.0 MB`;
+
+            currentImageFile = mockFile;
+            previewContainer.style.display = "block";
+            resultsContainer.style.display = "none";
+
+            previewContainer.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+          }, 1000);
+        }
+
+        async function analyzeImage() {
+          if (!currentImageFile) {
+            showNotification("Please select an image first", "warning");
+            return;
+          }
+
+          // Show loading modal with animation
+          loadingModal.style.display = "flex";
+
+          // Animate progress bar
+          const progressBar = document.querySelector(".progress-bar");
+          let width = 0;
+          const interval = setInterval(() => {
+            if (width >= 100) {
+              clearInterval(interval);
+            } else {
+              width += 10;
+              progressBar.style.width = width + "%";
+            }
+          }, 300);
+
+          try {
+            // In a real application, you would send to Flask backend
+            // For demo purposes, we'll simulate with mock data
+
+            // Simulate API call delay
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+
+            // Mock response based on file name or content
+            let mockResponse;
+            const fileName = currentImageFile.name.toLowerCase();
+
+            if (fileName.includes("apple") || fileName.includes("scab")) {
+              mockResponse = {
+                disease: "Apple_Scab",
+                confidence: 0.96,
+                info: {
+                  symptoms:
+                    "Olive-green to black spots on leaves and fruits, leaves may yellow and drop prematurely. Fruits develop corky, scaly lesions.",
+                  treatment:
+                    "Apply fungicides containing myclobutanil, fenarimol, or triforine. Begin applications at bud break and continue every 7-10 days during wet weather.",
+                  prevention:
+                    "Remove fallen leaves in autumn, prune for better air circulation, use resistant varieties like 'Liberty' or 'Freedom'.",
+                  chemical_control:
+                    "Captan, Mancozeb, Sulfur-based fungicides, Myclobutanil (Rally), Trifloxystrobin (Flint)",
+                  organic_control:
+                    "Neem oil sprays, Baking soda solution (1 tbsp per gallon), Copper fungicides, Proper sanitation",
+                },
+              };
+            } else if (
+              fileName.includes("tomato") ||
+              fileName.includes("blight")
+            ) {
+              mockResponse = {
+                disease: "Tomato_Early_blight",
+                confidence: 0.94,
+                info: {
+                  symptoms:
+                    "Dark brown spots with concentric rings on lower leaves, yellow halos around spots. Leaves turn yellow and drop.",
+                  treatment:
+                    "Remove infected leaves, apply chlorothalonil or copper-based fungicides every 7-10 days during wet weather.",
+                  prevention:
+                    "Crop rotation (3-4 years), proper spacing, avoid overhead watering, use resistant varieties.",
+                  chemical_control:
+                    "Chlorothalonil (Bravo), Mancozeb, Azoxystrobin (Quadris), Pyraclostrobin (Cabrio)",
+                  organic_control:
+                    "Copper fungicide, Bacillus subtilis (Serenade), Compost tea sprays, Mulching to prevent soil splash",
+                },
+              };
+            } else {
+              // Generic mock response
+              mockResponse = {
+                disease: "Plant_Healthy",
+                confidence: 0.89,
+                info: {
+                  symptoms:
+                    "No visible disease symptoms detected. Leaves appear healthy with normal coloration.",
+                  treatment:
+                    "No treatment required. Continue regular maintenance and monitoring.",
+                  prevention:
+                    "Maintain proper plant nutrition, adequate watering, and regular inspection for early detection.",
+                  chemical_control:
+                    "Not required. Only apply preventive fungicides if disease pressure is high in your area.",
+                  organic_control:
+                    "Continue with organic practices. Use compost for nutrition and neem oil as preventive spray.",
+                },
+              };
+            }
+
+            // Hide loading modal and show success
+            loadingModal.style.display = "none";
+            successModal.style.display = "flex";
+
+            // Wait a bit then show results
+            setTimeout(() => {
+              successModal.style.display = "none";
+              displayResults(mockResponse);
+            }, 1500);
+          } catch (error) {
+            console.error("Error:", error);
+            loadingModal.style.display = "none";
+            showNotification(`Analysis failed: ${error.message}`, "error");
+          }
+        }
+
+        function displayResults(data) {
+          // Update results
+          document.getElementById("disease-name").textContent =
+            formatDiseaseName(data.disease);
+          document.getElementById("confidence-badge").textContent = `${(
+            data.confidence * 100
+          ).toFixed(2)}% Confidence`;
+
+          // Update disease information
+          if (data.info) {
+            document.getElementById("symptoms-text").textContent =
+              data.info.symptoms;
+            document.getElementById("treatment-text").textContent =
+              data.info.treatment;
+            document.getElementById("prevention-text").textContent =
+              data.info.prevention;
+            document.getElementById("chemical-control").textContent =
+              data.info.chemical_control;
+            document.getElementById("organic-control").textContent =
+              data.info.organic_control;
+          }
+
+          // Show results container
+          resultsContainer.style.display = "block";
+
+          // Scroll to results
+          resultsContainer.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
+
+        function resetAnalysis() {
+          // Reset file input
+          fileInput.value = "";
+
+          // Clear preview
+          imagePreview.src = "";
+          previewContainer.style.display = "none";
+
+          // Hide results
+          resultsContainer.style.display = "none";
+
+          // Reset current image
+          currentImage = null;
+          currentImageFile = null;
+
+          // Reset progress bar
+          document.querySelector(".progress-bar").style.width = "0%";
+
+          // Switch to upload tab
+          switchTab("upload");
+
+          showNotification(
+            "Analysis reset. Ready for new image upload.",
+            "info"
+          );
+        }
+
+        function saveReport() {
+          const diseaseName =
+            document.getElementById("disease-name").textContent;
+          const date = new Date().toLocaleDateString();
+
+          // Create report content
+          const reportContent = `
+                    AGRIDETECT DISEASE REPORT
+                    =========================
+                    
+                    Date: ${date}
+                    Disease Detected: ${diseaseName}
+                    Confidence: ${
+                      document.getElementById("confidence-badge").textContent
+                    }
+                    
+                    SYMPTOMS:
+                    ${document.getElementById("symptoms-text").textContent}
+                    
+                    TREATMENT RECOMMENDATIONS:
+                    ${document.getElementById("treatment-text").textContent}
+                    
+                    PREVENTION MEASURES:
+                    ${document.getElementById("prevention-text").textContent}
+                    
+                    CHEMICAL CONTROL OPTIONS:
+                    ${document.getElementById("chemical-control").textContent}
+                    
+                    ORGANIC CONTROL OPTIONS:
+                    ${document.getElementById("organic-control").textContent}
+                    
+                    ---
+                    Report generated by AgriDetect AI System
+                    For professional consultation, contact local agricultural expert.
+                `;
+
+          // Create and download file
+          const blob = new Blob([reportContent], { type: "text/plain" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `AgriDetect_Report_${diseaseName.replace(
+            /\s+/g,
+            "_"
+          )}_${date}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showNotification("Report downloaded successfully!", "success");
+        }
+
+        function formatDiseaseName(disease) {
+          return disease
+            .replace(/_/g, " ")
+            .replace(/([A-Z])/g, " $1")
+            .trim();
+        }
+
+        function formatFileSize(bytes) {
+          if (bytes === 0) return "0 Bytes";
+          const k = 1024;
+          const sizes = ["Bytes", "KB", "MB", "GB"];
+          const i = Math.floor(Math.log(bytes) / Math.log(k));
+          return (
+            parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+          );
+        }
+
+        function showNotification(message, type = "info") {
+          // Create notification element
+          const notification = document.createElement("div");
+          notification.className = `notification ${type}`;
+          notification.innerHTML = `
+                    <i class="fas fa-${getIconForType(type)}"></i>
+                    <span>${message}</span>
+                    <button class="close-notification">&times;</button>
+                `;
+
+          // Add to document
+          document.body.appendChild(notification);
+
+          // Add close functionality
+          notification
+            .querySelector(".close-notification")
+            .addEventListener("click", () => {
+              notification.remove();
+            });
+
+          // Auto-remove after 5 seconds
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.remove();
+            }
+          }, 5000);
+        }
+
+        function getIconForType(type) {
+          switch (type) {
+            case "success":
+              return "check-circle";
+            case "error":
+              return "exclamation-circle";
+            case "warning":
+              return "exclamation-triangle";
+            default:
+              return "info-circle";
+          }
+        }
+
+        // Initialize tab
+        switchTab("upload");
+      });
+    </script>
+  </body>
+</html>

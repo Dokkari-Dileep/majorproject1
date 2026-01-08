@@ -1,0 +1,4 @@
+DUMMY MODEL FILE - Please train with actual dataset
+To train the actual model, install TensorFlow and run:
+pip install tensorflow
+python train_model_real.py

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial - AgriDetect</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #2e7d32;
+        --primary-dark: #1b5e20;
+        --primary-light: #4caf50;
+        --secondary-color: #ff9800;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        min-height: 100vh;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .tutorial-hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+          url("https://images.unsplash.com/photo-1586771107445-d3ca888129fe?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80")
+            center/cover;
+        color: white;
+        text-align: center;
+        padding: 4rem 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .tutorial-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      .tutorial-header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .tutorial-header h1 {
+        color: var(--primary-dark);
+        margin-bottom: 1rem;
+        font-size: 2.5rem;
+      }
+
+      .video-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 3rem;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .video-container {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+        height: 0;
+        margin: 2rem 0;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      .video-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #eee;
+      }
+
+      .video-stats {
+        display: flex;
+        gap: 1.5rem;
+      }
+
+      .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray-color);
+      }
+
+      .tutorial-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+      }
+
+      .step-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+      }
+
+      .step-card:hover {
+        transform: translateY(-10px);
+      }
+
+      .step-number {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--primary-light)
+        );
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+      }
+
+      .step-content h3 {
+        color: var(--primary-dark);
+        margin-bottom: 1rem;
+      }
+
+      .step-content ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      .step-content li {
+        margin-bottom: 0.5rem;
+        padding-left: 1.5rem;
+        position: relative;
+      }
+
+      .step-content li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--primary-color);
+        font-weight: bold;
+      }
+
+      .tips-section {
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark),
+          var(--primary-color)
+        );
+        color: white;
+        padding: 3rem;
+        border-radius: 15px;
+        margin: 3rem 0;
+      }
+
+      .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .tip-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1.5rem;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+      }
+
+      .tip-card i {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        color: #ffd700;
+      }
+
+      .faq-section {
+        background: white;
+        border-radius: 15px;
+        padding: 3rem;
+        margin: 3rem 0;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .faq-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .faq-item {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .faq-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+
+      .faq-question {
+        color: var(--primary-dark);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .faq-question i {
+        color: var(--primary-color);
+        margin-top: 0.2rem;
+      }
+
+      .resources-section {
+        background: white;
+        border-radius: 15px;
+        padding: 3rem;
+        margin: 3rem 0;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .resource-card {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .resource-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-5px);
+      }
+
+      .resource-card i {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+      }
+
+      .download-btn {
+        margin-top: 1rem;
+      }
+
+      .copyright-notice {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 2rem;
+        margin-top: 3rem;
+        border-left: 4px solid var(--primary-color);
+      }
+
+      @media (max-width: 768px) {
+        .tutorial-steps {
+          grid-template-columns: 1fr;
+        }
+
+        .faq-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .resources-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .video-info {
+          flex-direction: column;
+          gap: 1rem;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <i class="fas fa-leaf"></i>
+          <span>AgriDetect</span>
+        </div>
+        <ul class="nav-menu">
+          <li>
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+          </li>
+          <li>
+            <a href="/dataset" target="_blank"
+              ><i class="fas fa-database"></i> Dataset</a
+            >
+          </li>
+          <li>
+            <a href="/feedback" target="_blank"
+              ><i class="fas fa-comment-dots"></i> Feedback</a
+            >
+          </li>
+          <li>
+            <a href="/tutorial" class="active"
+              ><i class="fas fa-graduation-cap"></i> Tutorial</a
+            >
+          </li>
+        </ul>
+        <div class="mobile-menu">
+          <i class="fas fa-bars"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="tutorial-hero">
+      <div class="hero-content">
+        <h1>AgriDetect Tutorial & Guides</h1>
+        <p class="subtitle">
+          Learn how to effectively use AgriDetect for crop disease detection
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="tutorial-container">
+      <!-- Tutorial Header -->
+      <div class="tutorial-header">
+        <h1>
+          <i class="fas fa-graduation-cap"></i> Getting Started with AgriDetect
+        </h1>
+        <p>
+          Comprehensive guide to using our AI-powered disease detection system
+        </p>
+      </div>
+
+      <!-- Video Tutorial -->
+      <section class="video-section">
+        <h2><i class="fas fa-video"></i> Video Tutorial</h2>
+        <p>
+          Watch our comprehensive tutorial video to learn how to use AgriDetect
+          effectively
+        </p>
+
+        <div class="video-container">
+          <!-- YouTube Video Embed -->
+          <iframe
+            src="https://www.youtube.com/embed/7NkMhZhQ6pI"
+            title="AgriDetect Tutorial Video"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          >
+          </iframe>
+        </div>
+
+        <div class="video-info">
+          <div class="video-stats">
+            <div class="stat-item">
+              <i class="fas fa-clock"></i>
+              <span>15:30 min</span>
+            </div>
+            <div class="stat-item">
+              <i class="fas fa-eye"></i>
+              <span>2,548 views</span>
+            </div>
+            <div class="stat-item">
+              <i class="fas fa-calendar"></i>
+              <span>Published: Oct 15, 2024</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="downloadVideo()">
+            <i class="fas fa-download"></i> Download Video
+          </button>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Guide -->
+      <section class="tutorial-steps">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h3>Image Preparation</h3>
+            <ul>
+              <li>Use a high-resolution camera</li>
+              <li>Ensure good lighting conditions</li>
+              <li>Capture clear leaf images</li>
+              <li>Focus on affected areas</li>
+              <li>Include healthy parts for comparison</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h3>Upload Process</h3>
+            <ul>
+              <li>Click "Browse Files" to upload</li>
+              <li>Drag & drop image files</li>
+              <li>Use camera for live capture</li>
+              <li>Select from dataset samples</li>
+              <li>Supported formats: JPG, PNG, JPEG</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h3>AI Analysis</h3>
+            <ul>
+              <li>System processes image automatically</li>
+              <li>Deep learning model analyzes patterns</li>
+              <li>Compares with 50+ disease patterns</li>
+              <li>Generates confidence scores</li>
+              <li>Provides detailed diagnosis</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <h3>Result Interpretation</h3>
+            <ul>
+              <li>Review disease name and confidence</li>
+              <li>Read symptoms description</li>
+              <li>Follow treatment recommendations</li>
+              <li>Implement prevention measures</li>
+              <li>Save or print detailed report</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Best Practices & Tips -->
+      <section class="tips-section">
+        <h2><i class="fas fa-lightbulb"></i> Best Practices & Tips</h2>
+        <div class="tips-grid">
+          <div class="tip-card">
+            <i class="fas fa-camera"></i>
+            <h4>Image Quality</h4>
+            <p>
+              Use images with minimum 1024x768 resolution. Avoid blurry or dark
+              photos.
+            </p>
+          </div>
+
+          <div class="tip-card">
+            <i class="fas fa-sun"></i>
+            <h4>Lighting</h4>
+            <p>
+              Natural daylight works best. Avoid harsh shadows or direct flash.
+            </p>
+          </div>
+
+          <div class="tip-card">
+            <i class="fas fa-leaf"></i>
+            <h4>Leaf Position</h4>
+            <p>
+              Place leaf on contrasting background. Show both sides if possible.
+            </p>
+          </div>
+
+          <div class="tip-card">
+            <i class="fas fa-ruler-combined"></i>
+            <h4>Scale Reference</h4>
+            <p>Include a coin or ruler for size reference in the image.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="faq-section">
+        <h2>
+          <i class="fas fa-question-circle"></i> Frequently Asked Questions
+        </h2>
+        <div class="faq-grid">
+          <div>
+            <div class="faq-item">
+              <div class="faq-question">
+                <i class="fas fa-question"></i>
+                <span>How accurate is AgriDetect?</span>
+              </div>
+              <p>
+                AgriDetect achieves over 95% accuracy for trained diseases under
+                optimal conditions with clear images. Accuracy may vary based on
+                image quality and disease severity.
+              </p>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <i class="fas fa-question"></i>
+                <span>What crops are supported?</span>
+              </div>
+              <p>
+                We support 25+ crops including Apple, Tomato, Potato, Grape,
+                Corn, Lemon, Watermelon, Strawberry, Peach, Pepper, Cherry,
+                Eggplant, Pomegranate, and Custard Apple.
+              </p>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <i class="fas fa-question"></i>
+                <span>Is there a mobile app?</span>
+              </div>
+              <p>
+                Currently, AgriDetect is web-based and works on all modern
+                browsers including mobile browsers. You can access it from any
+                smartphone, tablet, or computer.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <div class="faq-item">
+              <div class="faq-question">
+                <i class="fas fa-question"></i>
+                <span>How long does analysis take?</span>
+              </div>
+              <p>
+                Analysis typically takes 5-10 seconds per image. The time may
+                vary based on image size and server load.
+              </p>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <i class="fas fa-question"></i>
+                <span>Can I use it offline?</span>
+              </div>
+              <p>
+                AgriDetect requires internet connection for AI processing.
+                However, you can save reports for offline reference once
+                generated.
+              </p>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <i class="fas fa-question"></i>
+                <span>Is there a cost to use AgriDetect?</span>
+              </div>
+              <p>
+                Basic disease detection is free. Premium features and commercial
+                use may require subscription. Contact us for enterprise
+                solutions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Additional Resources -->
+      <section class="resources-section">
+        <h2><i class="fas fa-book"></i> Additional Resources</h2>
+        <div class="resources-grid">
+          <div class="resource-card">
+            <i class="fas fa-file-pdf"></i>
+            <h4>User Manual</h4>
+            <p>
+              Complete guide to using AgriDetect with detailed instructions and
+              troubleshooting.
+            </p>
+            <button
+              class="btn btn-primary download-btn"
+              onclick="downloadResource('manual')"
+            >
+              <i class="fas fa-download"></i> Download PDF
+            </button>
+          </div>
+
+          <div class="resource-card">
+            <i class="fas fa-clipboard-list"></i>
+            <h4>Disease Catalog</h4>
+            <p>
+              Comprehensive list of all diseases with symptoms, treatments, and
+              prevention.
+            </p>
+            <button
+              class="btn btn-primary download-btn"
+              onclick="downloadResource('catalog')"
+            >
+              <i class="fas fa-download"></i> Download Catalog
+            </button>
+          </div>
+
+          <div class="resource-card">
+            <i class="fas fa-chart-line"></i>
+            <h4>Research Papers</h4>
+            <p>
+              Scientific papers detailing the AI methodology and validation
+              studies.
+            </p>
+            <button
+              class="btn btn-primary download-btn"
+              onclick="downloadResource('papers')"
+            >
+              <i class="fas fa-download"></i> View Papers
+            </button>
+          </div>
+
+          <div class="resource-card">
+            <i class="fas fa-video"></i>
+            <h4>Video Library</h4>
+            <p>
+              Collection of tutorial videos for different crops and disease
+              scenarios.
+            </p>
+            <button
+              class="btn btn-primary download-btn"
+              onclick="downloadResource('videos')"
+            >
+              <i class="fas fa-play-circle"></i> Browse Videos
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Copyright Notice -->
+      <div class="copyright-notice">
+        <h4><i class="fas fa-copyright"></i> Copyright & Usage Terms</h4>
+        <p>
+          © 2024 AgriDetect. All rights reserved. This tutorial content is
+          proprietary and protected by copyright law.
+        </p>
+        <p>
+          <strong>Permitted Use:</strong> Personal learning, educational
+          purposes, non-commercial research.
+        </p>
+        <p>
+          <strong>Restricted Use:</strong> Commercial distribution,
+          modification, republication without permission.
+        </p>
+        <p>
+          For licensing inquiries, contact:
+          <a href="mailto:legal@agridetect.com">legal@agridetect.com</a>
+        </p>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4><i class="fas fa-leaf"></i> AgriDetect</h4>
+          <p>AI-powered disease detection system for sustainable agriculture</p>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-researchgate"></i></a>
+            <a href="#"><i class="fas fa-graduation-cap"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="/">Home</a>
+          <a href="/dataset" target="_blank">Dataset</a>
+          <a href="/feedback" target="_blank">Feedback</a>
+          <a href="/tutorial">Tutorial</a>
+        </div>
+        <div class="footer-section">
+          <h4>Learning Resources</h4>
+          <a href="#">Video Tutorials</a>
+          <a href="#">Documentation</a>
+          <a href="#">Research Papers</a>
+          <a href="#">Case Studies</a>
+        </div>
+        <div class="footer-section">
+          <h4>Contact Training Team</h4>
+          <p><i class="fas fa-envelope"></i> training@agridetect.com</p>
+          <p><i class="fas fa-phone"></i> +1 (555) 987-6543</p>
+          <p>
+            <i class="fas fa-chalkboard-teacher"></i> Schedule a Training
+            Session
+          </p>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>
+          © 2024 AgriDetect Educational Resources. All rights reserved. |
+          <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> |
+          <a href="#">Copyright Notice</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Download functions
+        window.downloadVideo = function () {
+          alert(
+            "Video download feature would be implemented here. In a real application, this would trigger a video download."
+          );
+        };
+
+        window.downloadResource = function (resourceType) {
+          let message = "";
+          switch (resourceType) {
+            case "manual":
+              message =
+                "User Manual download initiated. Check your email for download link.";
+              break;
+            case "catalog":
+              message =
+                "Disease Catalog download initiated. Check your email for download link.";
+              break;
+            case "papers":
+              message = "Redirecting to research papers section...";
+              break;
+            case "videos":
+              message = "Opening video library...";
+              break;
+          }
+          alert(message);
+        };
+
+        // Mobile menu toggle
+        const mobileMenu = document.querySelector(".mobile-menu");
+        const navMenu = document.querySelector(".nav-menu");
+
+        mobileMenu.addEventListener("click", () => {
+          navMenu.style.display =
+            navMenu.style.display === "flex" ? "none" : "flex";
+        });
+
+        // Adjust menu for mobile
+        function adjustMenu() {
+          if (window.innerWidth <= 768) {
+            navMenu.style.display = "none";
+            navMenu.style.flexDirection = "column";
+            navMenu.style.position = "absolute";
+            navMenu.style.top = "100%";
+            navMenu.style.left = "0";
+            navMenu.style.width = "100%";
+            navMenu.style.background = "var(--primary-dark)";
+            navMenu.style.padding = "1rem";
+          } else {
+            navMenu.style.display = "flex";
+          }
+        }
+
+        window.addEventListener("resize", adjustMenu);
+        adjustMenu();
+
+        // Expandable FAQ (optional enhancement)
+        const faqQuestions = document.querySelectorAll(".faq-question");
+        faqQuestions.forEach((question) => {
+          question.addEventListener("click", function () {
+            const answer = this.nextElementSibling;
+            answer.style.display =
+              answer.style.display === "none" ? "block" : "none";
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
